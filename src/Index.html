@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unify</title>
+    <link rel="stylesheet" href="global.css">
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    	<div class = "topnav" id="myTopnav">
+            <div class = "UnifyLogo">
+                <img src="Logo.png">
+            </div>      
+			<a href="#Forms">Forms</a>
+			<a href="#contact">Contact</a>
+			<div class="dropdown">
+				<button class="dropbtn">Dropdown
+					<i class="fa fa-caret-down"></i>
+				</button>
+				<div class="dropdown-content">
+					<a href="#">Link 1</a>
+					<a href="#">Link 2</a>
+					<a href="#">Link 3</a>
+				</div>
+			</div>
+			<a href="#about">About</a>
+            <button class="moon" onclick="LightDark()">&#9790;</button>
+			<a href="javascript:void(0);" style="font-size:15px;" class="icon" onclick="myFunction()">&#9776;</a>
+		</div>
+
+        <script>
+			function myFunction () {
+				var x = document.getElementById("myTopnav");
+				if (x.className === "topnav") {
+					x.className += " responsive";
+				} else {
+					x.className = "topnav";
+				}
+			}
+
+            function LightDark () {
+                var element = document.body;
+                element.classList.toggle("dark-mode");
+            }
+		</script>
+    <main>
+        <section class="hero">
+            <h1>Welcome to Unify</h1>
+            <p>Your one-stop solution for all your needs.</p>
+            <!-- Optional image placeholder -->
+            <img src="hero-image.jpg" alt="Dashboard interface illustration" onerror="this.style.display='none'">
+        </section>
+
+        <section class="interactive-form">
+            <h2>Join our Mailing List</h2>
+            <div id="feedback-message" aria-live="polite"></div>
+
+            <form id="signup-form">
+                <label for="currency">Preferred Currency:</label>
+                <select id="currency" name="currency" required>
+                    <option value="">--Select Currency--</option>
+                    <option value="USD">US Dollar ($)</option>
+                    <option value="EUR">Euro (€)</option>
+                    <option value="GBP">British Pound (£)</option>
+                    <option value="CAD">Canadian Dollar (C$)</option>
+                    <option value="AUD">Australian Dollar (A$)</option>
+                </select>
+
+                <label for="email">Email Address:</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+
+                <button type="submit">Subscribe</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Unify Project. All rights reserved.</p>
+    </footer>
+
+    <script src="index.js"></script>
+</body>
+</html>
