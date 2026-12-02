@@ -5,8 +5,8 @@ include("connection.php");
 $sql = "SELECT EventID, title FROM Events";
 $result = $conn->query($sql);
 
-if(isset($_POST['button'])) {
-    $name = $_POST['name'];
+if(isset($_POST['button'],  $_SESSION['username'])) {
+    $name = $_SESSION['username'];
     $eventID = $_POST['events'];
 
     $sql2 = "INSERT INTO EventAttendance (name, EventID)
@@ -42,10 +42,6 @@ $conn->close();
                     }
                 ?>
             </select>
-
-            <label for="name">Enter your name:</label>
-            <input id="name" name="name" type="name" placeholder="name" required>
-
             <button type="submit" name="button">Submit</button>
         </form>
     </body>

@@ -1,7 +1,7 @@
 <?php
 session_start();
 include("hash.php");
-include("connection.php"); // provides $conn
+include("connection.php");
 
 $error = '';
 
@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     else {
         if (isset($conn)) {
-            $stmt = $conn->prepare('SELECT UserID, UserName, UserPassword FROM Users WHERE UserEmail = ? LIMIT 1');
+            $stmt = $conn->prepare('SELECT UserID, UserName, UserPassword, UserStatus FROM Users WHERE UserEmail = ? LIMIT 1');
             $stmt->bind_param('s', $email);
             $stmt->execute();
             $result = $stmt->get_result();
@@ -27,9 +27,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($verified) {
                     $_SESSION['user_id'] = $user['UserID'];
                     $_SESSION['username'] = $user['UserName'];
+                    $_SESSION['status'] = $user['UserStatus'];
                     setcookie('login_user', $user['UserName'], time() + 604800, '/', '', false, true);
                     setcookie('login_user_id', $user['UserID'], time() + 604800, '/', '', false, true);
-                    echo("Login Success");
+                    setcookie('login_user_status', $user['UserStatus'], time() + 604800, '/', '', false, true);
+
                     header('Location: account.php');
 
                     exit;
@@ -64,7 +66,7 @@ $conn->close();
 		</head>
 
 		<!--Top bar (navigation) -->
-		<div class="topnav">
+		<div class="top-bar">
             <nav class="nav-navbar">
                 <a href="index.html" class="logo-link">
                 <img src="img/logo.png" alt="Unify Logo" style="width:80px; height:80px;">
