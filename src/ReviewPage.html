@@ -1,0 +1,98 @@
+<?php
+session_start();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Reviews | Student Hub</title>
+    <link rel="stylesheet" href="global.css">
+    <link rel="stylesheet" href="ReviewPage.css">
+
+ 
+<body>
+
+    <div class = "topnav" id="myTopnav">
+            <div class = "UnifyLogo">
+                <img src="Logo.png">
+            </div>      
+			<a href="#Forms">Forms</a>
+			<a href="#contact">Contact</a>
+			<div class="dropdown">
+				<button class="dropbtn">Dropdown
+					<i class="fa fa-caret-down"></i>
+				</button>
+				<div class="dropdown-content">
+					<a href="#">Link 1</a>
+					<a href="#">Link 2</a>
+					<a href="#">Link 3</a>
+				</div>
+			</div>
+			<a href="#about">About</a>
+            <button class="moon" onclick="LightDark()">&#9790;</button>
+			<a href="javascript:void(0);" style="font-size:15px;" class="icon" onclick="myFunction()">&#9776;</a>
+		</div>
+
+        <script>
+			function myFunction () {
+				var x = document.getElementById("myTopnav");
+				if (x.className === "topnav") {
+					x.className += " responsive";
+				} else {
+					x.className = "topnav";
+				}
+			}
+
+            function LightDark () {
+                var element = document.body;
+                element.classList.toggle("dark-mode");
+            }
+		</script>
+
+        <main>
+        
+    <div class="hero">
+        <h1>University Reviews</h1>
+    </div>
+
+        <div class="form-container">
+            <form id="reviewForm">
+                <label for="uniName"><b>University Name</b></label>
+                <select id="uniName" name="uniName" required>
+                    <option value="">-- Select a University --</option>
+                    <option value="York St John University">York St John University</option>
+                    <option value="University of Leeds">University of Leeds</option>
+                </select>
+
+                <label for="rating"><b>Rating (1-5)</b></label>
+                <input type="number" id="rating" name="rating" min="1" max="5" placeholder="Enter rating 1-5" required>
+
+                <label for="reviewText"><b>Your Review</b></label>
+                <textarea id="reviewText" name="reviewText" rows="4" placeholder="Share your experience..." required></textarea>
+
+                <button type="submit" class="btn">Submit Review</button>
+            </form>
+        </div>
+
+        <h3>Recent Reviews</h3>
+        <div id="reviewsContainer">
+            <!-- Default Review -->
+            <div class="review-card">
+                <h4>York St John University</h4>
+                <p><strong>Rating:</strong> 5/5</p>
+                <p>"Great facilities and helpful staff!"</p>
+                <button class="btn-report" onclick="reportReview(this)">Report this review</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="review.js"></script>
+    </main>
+
+    <footer>
+             <p>&copy; 2026 Unify Project. All rights reserved.</p>
+    </footer>
+    
+</body>
+</html>
