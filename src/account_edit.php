@@ -64,6 +64,7 @@ if ($conn === null) {
                     $updateAccountQuery->bind_param('si', $newBio, $userID);
                     $updateAccountQuery->execute();
                     $updateAccountQuery->close();
+
                     // Update the profile picture if a new one was uploaded
                     if (isset($newProfilePicture)) {
                         $updateprofilePictureQuery = $conn->prepare(
@@ -80,54 +81,49 @@ if ($conn === null) {
 
               
                 }
-                // Handle profile picture upload
-                if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['Upload_Image'])) {
-                    $targetDir = 'img/';
-                    $targetFile = $targetDir . basename($_FILES['fileToUpload']['name']);
-                    $uploadOk = 1;
-                    $imageFileType = strtolower(pathinfo($targetFile, PATHINFO_EXTENSION));
+                
+                // Handle profile picture uploads separately from the Save Changes form.
+                if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Upload_Image'], $_FILES['fileToUpload'])) {
+                    $image = $_FILES['fileToUpload'];
 
-                    // Check if image file is a actual image or fake image
-                    $check = getimagesize($_FILES['fileToUpload']['tmp_name']);
-                    if ($check !== false) {
-                        echo 'File is an image - ' . $check['mime'] . '.';
-                        $uploadOk = 1;
+                    if ($image['error'] !== UPLOAD_ERR_OK) {
+                        echo '<p>Sorry, the image could not be uploaded.</p>';
+                    } elseif ($image['size'] > 500000) {
+                        echo '<p>Sorry, your image is too large.</p>';
                     } else {
-                        echo 'File is not an image.';
-                        $uploadOk = 0;
-                    }
+                        $imageInfo = @getimagesize($image['tmp_name']);
+                        $allowedTypes = [
+                            'image/jpeg' => 'jpg',
+                            'image/png' => 'png',
+                        ];
 
-                    // Check if file already exists, replaces the existing file
-                    if (file_exists($targetFile)) {
-                        // Optionally, you can delete the existing file or handle it as needed
-                        unlink($targetFile); // Deletes the existing file
-                    }
-
-                    // Check file size
-                    if ($_FILES['fileToUpload']['size'] > 500000) {
-                        echo 'Sorry, your file is too large.';
-                        $uploadOk = 0;
-                    }
-
-                    // Allow certain file formats
-                    if (!in_array($imageFileType, ['jpg', 'png', 'jpeg'])) {
-                        echo 'Sorry, only JPG, JPEG, PNG files are allowed.';
-                        $uploadOk = 0;
-                    }
-
-                    // Check if $uploadOk is set to 0 by an error
-                    if ($uploadOk === 0) {
-                        echo 'Sorry, your file was not uploaded.';
-                    } else {
-                        // changes the display photo, but doesnt update the actual image until the user clicks save changes
-                        if (move_uploaded_file($_FILES['fileToUpload']['tmp_name'], $targetFile)) {
-                            echo 'The file ' . htmlspecialchars(basename($_FILES['fileToUpload']['name'])) . ' has been uploaded.';
-                            $newProfilePicture = $targetFile;
+                        if ($imageInfo === false || !isset($allowedTypes[$imageInfo['mime']])) {
+                            echo '<p>Please upload a JPG or PNG image.</p>';
                         } else {
-                            echo 'Sorry, there was an error uploading your file.';
+                            $targetDir = __DIR__ . '/img/';
+                            if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
+                                echo '<p>Sorry, the upload directory is unavailable.</p>';
+                            } else {
+                                $fileName = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$imageInfo['mime']];
+                                $targetFile = $targetDir . $fileName;
+                                $profilePicture = 'img/' . $fileName;
+
+                                if (move_uploaded_file($image['tmp_name'], $targetFile)) {
+                                    $pictureQuery = $conn->prepare(
+                                        'UPDATE Accounts SET ProfilePicture = ? WHERE UserID = ?'
+                                    );
+                                    $pictureQuery->bind_param('si', $profilePicture, $userID);
+                                    $pictureQuery->execute();
+                                    $pictureQuery->close();
+                                    $user['ProfilePicture'] = $profilePicture;
+                                    echo '<p>Profile picture uploaded and updated.</p>';
+                                } else {
+                                    echo '<p>Sorry, there was an error saving your image.</p>';
+                                }
+                            }
                         }
                     }
-            }
+                }
         }
     } catch (Throwable $exception) {
         error_log('Account edit error: ' . $exception->getMessage());
