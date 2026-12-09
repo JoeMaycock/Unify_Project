@@ -29,7 +29,7 @@ $conn->close();
         <?php
         if ($result->num_rows > 0) {
 	    while($row = $result->fetch_assoc()) {
-	    	echo"<h1>" . $row2['UniName'] ."'s Courses</h1>";
+	    echo"<h1>" . $row2['UniName'] ."'s Courses</h1>";
 		echo"<h2>" . $row['CourseName'] . "</h2>";
 		echo"<p>" . $row['CourseQualification'] . "</p>";
 		echo"<p>" . $row['CourseLength'] . " </p>";
