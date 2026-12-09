@@ -134,60 +134,87 @@ if ($conn === null) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Account</title>
     <link rel="stylesheet" href="Global.css">
+    <link rel="stylesheet" href="Account_Loggedin.css">
+    <title>Edit Account</title>
 </head>
 <body>
-    <div class="account-edit">
+
+
+   </head>
+<body>
+
+    	<div class = "topnav" id="myTopnav">
+            <div class = "UnifyLogo">
+                <img src="Logo.png">
+            </div>      
+			<a href="Account.html">Account</a>
+			<a href="Signin.html">Signin</a>
+            <a href="Signup.html">Signup</a>
+            <a href="UniSearch.html">Search</a>
+			<div class="dropdown">
+				<button class="dropbtn">Dropdown
+					<i class="fa fa-caret-down"></i>
+				</button>
+				<div class="dropdown-content">
+					<a href="Calender.html">Calender</a>
+					<a href="Budget.html">Budget</a>
+					<a href="ReviewPage.html">Reviews</a>
+				</div>
+			</div>
+			<a href="#about">About</a>
+            <button class="moon" onclick="LightDark()">&#9790;</button>
+			<a href="javascript:void(0);" style="font-size:15px;" class="icon" onclick="myFunction()">&#9776;</a>
+		</div>
+
+        <script>
+			function myFunction () {
+				var x = document.getElementById("myTopnav");
+				if (x.className === "topnav") {
+					x.className += " responsive";
+				} else {
+					x.className = "topnav";
+				}
+			}
+
+            function LightDark () {
+                var element = document.body;
+                element.classList.toggle("dark-mode");
+            }
+		</script>
+
+
+<main>
+    <div class="hero">
         <h1>Edit Account</h1>
+    </div>
 
         <?php if ($loadError): ?>
             <p>Unable to load or update account information. Please check the database connection and try again.</p>
         <?php elseif (!$user): ?>
             <p><?= empty($userID) ? '<a href="login.php">Log in</a> to view your account.' : 'Account not found.' ?></p>
         <?php else: ?>
-
-            <!-- Display the current profile picture -->
-            <div class="current-profile-picture">
-                <?php
-                if (isset($newProfilePicture)) {
-                    $profilePicture = $newProfilePicture;
-                } else {
-                    $profilePicture = $user['ProfilePicture'] ?? '';
-                }
-                //fallback to default
-                if ($profilePicture === '' || !is_file(__DIR__ . '/' . ltrim($profilePicture, '/\\'))) {
-                    $profilePicture = 'img/account_default.png';
-                }
-                ?>
-                <img src="<?= escapeHtml($profilePicture) ?>" alt="Current Profile Picture" width="150" height="150">
-
-
-                <div class="upload-form">
-                    <form action="account_edit.php" method="post" enctype="multipart/form-data">
-                        <label for="fileToUpload">Select image to upload:</label>
-                        <input type="file" name="fileToUpload" id="fileToUpload">
-                        <input type="submit" value="Upload Image" name="Upload_Image">
-                    </form>
-                </div>
-            </div>
-            
+        <div class="form-container">
+            <form action="upload.php" method="post" enctype="multipart/form-data">
+                <label for="fileToUpload"><b>Select image to upload:</b></label>
+                <input type="file" name="fileToUpload" id="fileToUpload">
+                <input type="submit" value="Upload Image" name="submit">
+            </form>
 
             <form action="account_edit.php" method="post">
-                <div class="name-and-email">
-                    <label for="username">Username:</label>
-                    <input type="text" id="username" name="username" value="<?= escapeHtml($user['UserName']) ?>" required><br><br>
+                <label for="username"><b>Username:</b></label>
+                <input type="text" id="username" name="username" value="<?= escapeHtml($user['UserName']) ?>" required><br><br>
 
-                    <label for="email">Email:</label>
-                    <input type="email" id="email" name="email" value="<?= escapeHtml($user['UserEmail']) ?>" required><br><br>
-                </div>
-                <div class="bio-section">
-                    <label for="bio">Bio:</label>
-                    <textarea id="bio" name="bio" maxlength="1024" oninput="updateBioRemaining()"><?= escapeHtml($user['Bio']) ?></textarea>
-                    <span id="bio-remaining" aria-live="polite">1024 characters remaining</span><br><br>
-                </div>
-                    <input type="submit" name="save_changes" value="Save Changes">
+                <label for="email"><b>Email:</b></label>
+                <input type="email" id="email" name="email" value="<?= escapeHtml($user['UserEmail']) ?>" required><br><br>
+
+                <label for="bio"><b>Bio:</b></label>
+                <textarea id="bio" name="bio" maxlength="1024" oninput="updateBioRemaining()"><?= escapeHtml($user['Bio']) ?></textarea>
+                <span id="bio-remaining" aria-live="polite">1024 characters remaining</span><br><br>
+
+                <input class="Savebtn" type="submit" name="save_changes" value="Save Changes">
             </form>
+            </div>
 
             <script>
                 function updateBioRemaining() {
@@ -201,5 +228,9 @@ if ($conn === null) {
             </script>
         <?php endif; ?>
     </div>
+</main>
+<footer>
+        <p>&copy; 2026 Unify Project. All rights reserved.</p>
+</footer>
 </body>
 </html>
