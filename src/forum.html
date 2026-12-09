@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+    <head>
+<!-- This is the base code for the Top Nav bar, add this code to the start of <body> to test it out -->
+
+        <div class = "topnav" id="myTopnav">
+            <div class = "UnifyLogo">
+                <img src="Logo.png">
+            </div>      
+			<a href="#Forms">Forms</a>
+			<a href="#contact">Contact</a>
+			<div class="dropdown">
+				<button class="dropbtn">Dropdown
+					<i class="fa fa-caret-down"></i>
+				</button>
+				<div class="dropdown-content">
+					<a href="#">Link 1</a>
+					<a href="#">Link 2</a>
+					<a href="#">Link 3</a>
+				</div>
+			</div>
+			<a href="#about">About</a>
+            <button class="moon" onclick="LightDark()">&#9790;</button>
+			<a href="javascript:void(0);" style="font-size:15px;" class="icon" onclick="myFunction()">&#9776;</a>
+		</div>
+
+        <script>
+			function myFunction () {
+				var x = document.getElementById("myTopnav");
+				if (x.className === "topnav") {
+					x.className += " responsive";
+				} else {
+					x.className = "topnav";
+				}
+			}
+
+            function LightDark () {
+                var element = document.body;
+                element.classList.toggle("dark-mode");
+            }
+
+        </script>
+
+
+
+        <title>Unify Forums</title>
+        <h1>Unify Forums</h1>
+        <link rel="stylesheet" href="styles.css">
+    </head>
+<style>
+    p {
+        color: black;
+    }
+</style>
+
+
+    <body>
+
+
+        <!-- form that will ask for user input -->
+        <div class="box">
+            <form action="forumInput.php" method="get">  <!-- Need to input the php used for the forum.-->
+                <input type="text" placeholder="Enter your thoughts..." style = "width: 95%; height: 40px;"  id="forumPost" name="forumPost">  <!-- This is the input field for the forum post -->
+                <input type="submit" value="Submit" style = "align-self:flex-end; height: 40px; position: fixed; float: right;">
+            </form>
+        </div>
+
+
+<!-- Temporary code just for testing-->
+    <style>
+        .post {
+            background-color: #FEFCFB;
+            border: 2px solid #ABABAB;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 12px;
+            font-family: Arial, Helvetica;
+            color: black;
+        }
+    </style>
+
+    <div class = "post">
+
+        <p>Placeholder</p>
+        <div class = "box" style = "float: left; width: 90%">
+            <form action="forumComment.php" method="get">
+                <input type="text" placeholder="Comment Here..." id="forumComment" name="forumComment" style="width: 96.5%; height: 40px;">
+                <input type="submit" value="submit" style="align-self:flex-end; height:40px">
+            </form>
+        </div>
+    </div>
+<!-- temporary code ends here-->
+        
+
+    </body>
+</html>
+
