@@ -31,13 +31,14 @@ if ($conn === null) {
 
         if ($user) {
             $bioQuery = $conn->prepare(
-                'SELECT Bio FROM Accounts WHERE UserID = ? LIMIT 1'
+                'SELECT Bio, ProfilePicture FROM Accounts WHERE UserID = ? LIMIT 1'
             );
             $bioQuery->bind_param('i', $userID);
             $bioQuery->execute();
             $bioResult = $bioQuery->get_result();
             $bio = $bioResult->fetch_assoc();
             $user['Bio'] = $bio['Bio'] ?? '';
+            $user['ProfilePicture'] = $bio['ProfilePicture'] ?? '';
             $bioQuery->close();
             // save the changes to the database
             if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_changes'])) {
@@ -101,23 +102,30 @@ if ($conn === null) {
                         if ($imageInfo === false || !isset($allowedTypes[$imageInfo['mime']])) {
                             echo '<p>Please upload a JPG or PNG image.</p>';
                         } else {
-                            
                             $targetDir = __DIR__ . '/temp/';
-                            // this is fucked
-                            if (move_uploaded_file($image['tmp_name'], $targetDir)) {
-                                $pictureQuery = $conn->prepare(
+                            $extension = $allowedTypes[$imageInfo['mime']];
+                            $filename = 'profile_' . $userID . '_' . bin2hex(random_bytes(8)) . '.' . $extension;
+                            $targetFile = $targetDir . $filename;
+
+                            if (move_uploaded_file($image['tmp_name'], $targetFile)) {
+                                $profilePicturePath = 'temp/' . $filename;
+                                $profilePictureQuery = $conn->prepare(
                                     'UPDATE Accounts SET ProfilePicture = ? WHERE UserID = ?'
                                 );
-                                $pictureQuery->bind_param('si', $profilePicture, $userID);
-                                $pictureQuery->execute();
-                                $pictureQuery->close();
-                                $user['ProfilePicture'] = $profilePicture;
-                                
-                                echo '<p>Profile picture uploaded and updated.</p>';
+                                $profilePictureQuery->bind_param('si', $profilePicturePath, $userID);
+
+                                if ($profilePictureQuery->execute()) {
+                                    $newProfilePicture = $profilePicturePath;
+                                    $user['ProfilePicture'] = $profilePicturePath;
+                                    echo '<p>Profile picture uploaded and updated.</p>';
+                                } else {
+                                    unlink($targetFile);
+                                    echo '<p>Sorry, there was an error saving your image.</p>';
+                                }
+                                $profilePictureQuery->close();
                             } else {
-                                 echo '<p>Sorry, there was an error saving your image.</p>';
+                                echo '<p>Sorry, there was an error saving your image.</p>'; 
                             }
-                            
                         }
                     }
                 }
@@ -166,7 +174,7 @@ if ($conn === null) {
                 <div class="upload-form">
                     <form action="account_edit.php" method="post" enctype="multipart/form-data">
                         <label for="fileToUpload">Select image to upload:</label>
-                        <input type="file" name="fileToUpload" id="fileToUpload">
+                        <input type="file" name="fileToUpload" id="fileToUpload" accept="image/jpeg,image/png" required>
                         <input type="submit" value="Upload Image" name="Upload_Image">
                     </form>
                 </div>
