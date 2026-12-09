@@ -2,7 +2,7 @@
 session_start();
 include("connection.php");
 
-if(isset($_POST['button'])) {
+if(isset($_POST['button'], $_SESSION['status']) && $_SESSION['status'] == 2) {
     $title = $_POST['title'];
     $description = $_POST['description'];
     $capacity = $_POST['capacity'];
