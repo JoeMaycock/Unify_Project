@@ -19,6 +19,7 @@ if ($conn === null) {
     $loadError = true;
 } elseif ($userID !== false && $userID !== null && $userID > 0) {
     try {
+        // populate page
         $query = $conn->prepare(
             'SELECT UserName, UserEmail, UserStatus FROM Users WHERE UserID = ? LIMIT 1'
         );
@@ -38,7 +39,7 @@ if ($conn === null) {
             $bio = $bioResult->fetch_assoc();
             $user['Bio'] = $bio['Bio'] ?? '';
             $bioQuery->close();
-
+            // save the changes to the database
             if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_changes'])) {
                 $newUsername = trim($_POST['username'] ?? '');
                 $newEmail = trim($_POST['email'] ?? '');
@@ -85,7 +86,7 @@ if ($conn === null) {
                 // Handle profile picture uploads separately from the Save Changes form.
                 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Upload_Image'], $_FILES['fileToUpload'])) {
                     $image = $_FILES['fileToUpload'];
-
+                    // is the image valid
                     if ($image['error'] !== UPLOAD_ERR_OK) {
                         echo '<p>Sorry, the image could not be uploaded.</p>';
                     } elseif ($image['size'] > 500000) {
@@ -96,31 +97,27 @@ if ($conn === null) {
                             'image/jpeg' => 'jpg',
                             'image/png' => 'png',
                         ];
-
+                        
                         if ($imageInfo === false || !isset($allowedTypes[$imageInfo['mime']])) {
                             echo '<p>Please upload a JPG or PNG image.</p>';
                         } else {
-                            $targetDir = __DIR__ . '/img/';
-                            if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
-                                echo '<p>Sorry, the upload directory is unavailable.</p>';
+                            
+                            $targetDir = __DIR__ . '/temp/';
+                            // this is fucked
+                            if (move_uploaded_file($image['tmp_name'], $targetDir)) {
+                                $pictureQuery = $conn->prepare(
+                                    'UPDATE Accounts SET ProfilePicture = ? WHERE UserID = ?'
+                                );
+                                $pictureQuery->bind_param('si', $profilePicture, $userID);
+                                $pictureQuery->execute();
+                                $pictureQuery->close();
+                                $user['ProfilePicture'] = $profilePicture;
+                                
+                                echo '<p>Profile picture uploaded and updated.</p>';
                             } else {
-                                $fileName = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$imageInfo['mime']];
-                                $targetFile = $targetDir . $fileName;
-                                $profilePicture = 'img/' . $fileName;
-
-                                if (move_uploaded_file($image['tmp_name'], $targetFile)) {
-                                    $pictureQuery = $conn->prepare(
-                                        'UPDATE Accounts SET ProfilePicture = ? WHERE UserID = ?'
-                                    );
-                                    $pictureQuery->bind_param('si', $profilePicture, $userID);
-                                    $pictureQuery->execute();
-                                    $pictureQuery->close();
-                                    $user['ProfilePicture'] = $profilePicture;
-                                    echo '<p>Profile picture uploaded and updated.</p>';
-                                } else {
-                                    echo '<p>Sorry, there was an error saving your image.</p>';
-                                }
+                                 echo '<p>Sorry, there was an error saving your image.</p>';
                             }
+                            
                         }
                     }
                 }
@@ -138,6 +135,7 @@ if ($conn === null) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Account</title>
+    <link rel="stylesheet" href="Global.css">
 </head>
 <body>
     <div class="account-edit">
@@ -157,6 +155,7 @@ if ($conn === null) {
                 } else {
                     $profilePicture = $user['ProfilePicture'] ?? '';
                 }
+                //fallback to default
                 if ($profilePicture === '' || !is_file(__DIR__ . '/' . ltrim($profilePicture, '/\\'))) {
                     $profilePicture = 'img/account_default.png';
                 }
