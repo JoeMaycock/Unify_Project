@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const form = document.getElementById('bookingForm');
     const checkIn = document.getElementById('checkIn');
     const checkOut = document.getElementById('checkOut');
 
@@ -10,30 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
         checkIn.addEventListener('change', () => {
             checkOut.min = checkIn.value;
             if (checkOut.value && checkOut.value < checkIn.value) {
-                checkOut.value = '';
+                checkOut.value = ''; // Reset if invalid
             }
-        });
-    }
-
-    if (form) {
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            const room = document.getElementById('roomType').value;
-            const inDate = new Date(checkIn.value);
-            const outDate = new Date(checkOut.value);
-
-            if (!room || !checkIn.value || !checkOut.value) {
-                alert("Please fill in all fields.");
-                return;
-            }
-            if (outDate <= inDate) {
-                alert("Error: Check-out date must be after check-in date.");
-                return;
-            }
-
-            alert(`Success! Your ${room} room is booked from ${checkIn.value} to ${checkOut.value}.`);
-            form.reset();
         });
     }
 });
