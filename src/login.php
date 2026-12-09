@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     else {
         if (isset($conn)) {
-            $stmt = $conn->prepare('SELECT UserID, UserName, UserPassword FROM Users WHERE UserEmail = ? LIMIT 1');
+            $stmt = $conn->prepare('SELECT UserID, UserName, UserPassword, UserStatus FROM Users WHERE UserEmail = ? LIMIT 1');
             $stmt->bind_param('s', $email);
             $stmt->execute();
             $result = $stmt->get_result();
@@ -27,8 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($verified) {
                     $_SESSION['user_id'] = $user['UserID'];
                     $_SESSION['username'] = $user['UserName'];
+					$_SESSION['status'] = $user['UserStatus'];
                     setcookie('login_user', $user['UserName'], time() + 604800, '/', '', false, true);
                     setcookie('login_user_id', $user['UserID'], time() + 604800, '/', '', false, true);
+					setcookie('login_user_status', $user['UserStatus'], time() + 604800, '/', '', false, true);
                     echo("Login Success");
                     header('Location: account.php');
 
