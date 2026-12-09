@@ -59,7 +59,7 @@ $conn->close();
 
 			
 			<title>Sign in | Unify</title>
-			<link rel="stylesheet" href="style.css">
+			<link rel="stylesheet" href="Global.css">
 
 		</head>
 
@@ -74,7 +74,7 @@ $conn->close();
                 <ul class="nav-links">
                     <li><a href="#">1</a></li>
                     <li><a href="#">2</a></li>
-                    <li><a href="login.html">Login</a></li>
+                    <li><a href="login.php">Login</a></li>
                 </ul>
             </nav>
         </div>
@@ -98,7 +98,7 @@ $conn->close();
 					<button type="submit">Sign in</button>
 				</form>
 				
-				<p class="signup">New to Unify? <a href="signup.html">Create an account</a></p>
+				<p class="signup">New to Unify? <a href="signup.php">Create an account</a></p>
 			</main>
 			
 		</body>

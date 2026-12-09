@@ -2,8 +2,8 @@
 session_start();
 
 $conn = null;
-if (file_exists(__DIR__ . '/connection.php')) {
-    require_once __DIR__ . '/connection.php';
+if (file_exists('connection.php')) {
+    require_once 'connection.php';
 }
 
 $userID = filter_input(INPUT_COOKIE, 'login_user_id', FILTER_VALIDATE_INT);
@@ -19,6 +19,7 @@ if ($conn === null) {
     $loadError = true;
 } elseif ($userID !== false && $userID !== null && $userID > 0) {
     try {
+        // populate page
         $query = $conn->prepare(
             'SELECT UserName, UserEmail, UserStatus FROM Users WHERE UserID = ? LIMIT 1'
         );
@@ -38,7 +39,7 @@ if ($conn === null) {
             $bio = $bioResult->fetch_assoc();
             $user['Bio'] = $bio['Bio'] ?? '';
             $bioQuery->close();
-
+            // save the changes to the database
             if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_changes'])) {
                 $newUsername = trim($_POST['username'] ?? '');
                 $newEmail = trim($_POST['email'] ?? '');
@@ -65,10 +66,61 @@ if ($conn === null) {
                     $updateAccountQuery->execute();
                     $updateAccountQuery->close();
 
+                    // Update the profile picture if a new one was uploaded
+                    if (isset($newProfilePicture)) {
+                        $updateprofilePictureQuery = $conn->prepare(
+                            'UPDATE Accounts SET ProfilePicture = ? WHERE UserID = ?'
+                        );
+                        $updateprofilePictureQuery->bind_param('si', $newProfilePicture, $userID);
+                        $updateprofilePictureQuery->execute();
+                        $updateprofilePictureQuery->close();
+                    }
                     header('Location: account.php');
                     exit;
+                    
                 }
-            }
+
+              
+                }
+                
+                // Handle profile picture uploads separately from the Save Changes form.
+                if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Upload_Image'], $_FILES['fileToUpload'])) {
+                    $image = $_FILES['fileToUpload'];
+                    // is the image valid
+                    if ($image['error'] !== UPLOAD_ERR_OK) {
+                        echo '<p>Sorry, the image could not be uploaded.</p>';
+                    } elseif ($image['size'] > 500000) {
+                        echo '<p>Sorry, your image is too large.</p>';
+                    } else {
+                        $imageInfo = @getimagesize($image['tmp_name']);
+                        $allowedTypes = [
+                            'image/jpeg' => 'jpg',
+                            'image/png' => 'png',
+                        ];
+                        
+                        if ($imageInfo === false || !isset($allowedTypes[$imageInfo['mime']])) {
+                            echo '<p>Please upload a JPG or PNG image.</p>';
+                        } else {
+                            
+                            $targetDir = __DIR__ . '/temp/';
+                            // this is fucked
+                            if (move_uploaded_file($image['tmp_name'], $targetDir)) {
+                                $pictureQuery = $conn->prepare(
+                                    'UPDATE Accounts SET ProfilePicture = ? WHERE UserID = ?'
+                                );
+                                $pictureQuery->bind_param('si', $profilePicture, $userID);
+                                $pictureQuery->execute();
+                                $pictureQuery->close();
+                                $user['ProfilePicture'] = $profilePicture;
+                                
+                                echo '<p>Profile picture uploaded and updated.</p>';
+                            } else {
+                                 echo '<p>Sorry, there was an error saving your image.</p>';
+                            }
+                            
+                        }
+                    }
+                }
         }
     } catch (Throwable $exception) {
         error_log('Account edit error: ' . $exception->getMessage());
@@ -83,6 +135,7 @@ if ($conn === null) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Account</title>
+    <link rel="stylesheet" href="Global.css">
 </head>
 <body>
     <div class="account-edit">
@@ -93,24 +146,47 @@ if ($conn === null) {
         <?php elseif (!$user): ?>
             <p><?= empty($userID) ? '<a href="login.php">Log in</a> to view your account.' : 'Account not found.' ?></p>
         <?php else: ?>
-            <form action="upload.php" method="post" enctype="multipart/form-data">
-                <label for="fileToUpload">Select image to upload:</label>
-                <input type="file" name="fileToUpload" id="fileToUpload">
-                <input type="submit" value="Upload Image" name="submit">
-            </form>
+
+            <!-- Display the current profile picture -->
+            <div class="current-profile-picture">
+                <?php
+                if (isset($newProfilePicture)) {
+                    $profilePicture = $newProfilePicture;
+                } else {
+                    $profilePicture = $user['ProfilePicture'] ?? '';
+                }
+                //fallback to default
+                if ($profilePicture === '' || !is_file(__DIR__ . '/' . ltrim($profilePicture, '/\\'))) {
+                    $profilePicture = 'img/account_default.png';
+                }
+                ?>
+                <img src="<?= escapeHtml($profilePicture) ?>" alt="Current Profile Picture" width="150" height="150">
+
+
+                <div class="upload-form">
+                    <form action="account_edit.php" method="post" enctype="multipart/form-data">
+                        <label for="fileToUpload">Select image to upload:</label>
+                        <input type="file" name="fileToUpload" id="fileToUpload">
+                        <input type="submit" value="Upload Image" name="Upload_Image">
+                    </form>
+                </div>
+            </div>
+            
 
             <form action="account_edit.php" method="post">
-                <label for="username">Username:</label>
-                <input type="text" id="username" name="username" value="<?= escapeHtml($user['UserName']) ?>" required><br><br>
+                <div class="name-and-email">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" value="<?= escapeHtml($user['UserName']) ?>" required><br><br>
 
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" value="<?= escapeHtml($user['UserEmail']) ?>" required><br><br>
-
-                <label for="bio">Bio:</label>
-                <textarea id="bio" name="bio" maxlength="1024" oninput="updateBioRemaining()"><?= escapeHtml($user['Bio']) ?></textarea>
-                <span id="bio-remaining" aria-live="polite">1024 characters remaining</span><br><br>
-
-                <input type="submit" name="save_changes" value="Save Changes">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" value="<?= escapeHtml($user['UserEmail']) ?>" required><br><br>
+                </div>
+                <div class="bio-section">
+                    <label for="bio">Bio:</label>
+                    <textarea id="bio" name="bio" maxlength="1024" oninput="updateBioRemaining()"><?= escapeHtml($user['Bio']) ?></textarea>
+                    <span id="bio-remaining" aria-live="polite">1024 characters remaining</span><br><br>
+                </div>
+                    <input type="submit" name="save_changes" value="Save Changes">
             </form>
 
             <script>
