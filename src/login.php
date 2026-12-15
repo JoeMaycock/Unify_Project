@@ -93,7 +93,72 @@ $conn->close();
 						<input id="password" name="password" type="password" placeholder="password" required>
 					</div>
 					
-					<p><a href="#">Forgot password?</a></p>
+					
+
+					<dialog id="forgot-password-dialog" aria-labelledby="forgot-password-title">
+						<form id="forgot-password-form">
+							<h2 id="forgot-password-title">Forgot Password?</h2>
+							<p>Enter your email, then enter the verification code sent to it.</p>
+
+							<label for="reset-email">Email address</label>
+							<input id="reset-email" name="reset-email" type="email" required>
+
+							<button id="send-verification-email" type="button">Send verification email</button>
+
+							<label for="verification-code">Verification code</label>
+							<input id="verification-code" name="verification-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" disabled required>
+
+							<p id="verification-message" role="status" aria-live="polite"></p>
+							<div class="dialog-actions">
+								<button id="confirm-verification-code" type="button" disabled>Confirm code</button>
+								<button id="close-reset-dialog" type="button">Cancel</button>
+							</div>
+						</form>
+					</dialog>
+
+					<script>
+						const forgotPasswordLink = document.getElementById('forgot-password');
+						const resetDialog = document.getElementById('forgot-password-dialog');
+						const resetEmail = document.getElementById('reset-email');
+						const sendEmailButton = document.getElementById('send-verification-email');
+						const verificationCodeInput = document.getElementById('verification-code');
+						const confirmCodeButton = document.getElementById('confirm-verification-code');
+						const verificationMessage = document.getElementById('verification-message');
+						let verificationCode = '';
+
+						forgotPasswordLink.addEventListener('click', (event) => {
+							event.preventEvent();
+							resetDialog.showModal();
+						});
+
+						document.getElementById('close-reset-dialog').addEventListener('click', () => {
+							resetDialog.close();
+						});
+
+						sendEmailButton.addEventListener('click', () => {
+							if (!resetEmail.checkValidity()) {
+								resetEmail.reportValidity();
+								return;
+							}
+
+							verificationCode = String(Math.floor(100000 + Math.random() * 900000));
+							verificationCodeInput.disabled = false;
+							confirmCodeButton.disabled = false;
+							verificationMessage.textContent = 'Verification code sent. Check your email.';
+
+							const subject = encodeURIComponent('Your Unify verification code');
+							const body = encodeURIComponent(`Your verification code is ${verificationCode}`);
+							window.location.href = `mailto:${encodeURIComponent(resetEmail.value)}?subject=${subject}&body=${body}`;
+						});
+
+						confirmCodeButton.addEventListener('click', () => {
+							if (verificationCodeInput.value === verificationCode) {
+								verificationMessage.textContent = 'Code confirmed.';
+							} else {
+								verificationMessage.textContent = 'The verification code is incorrect.';
+							}
+						});
+					</script>
 
 					<button type="submit">Sign in</button>
 				</form>
