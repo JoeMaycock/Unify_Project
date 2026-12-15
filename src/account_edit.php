@@ -19,6 +19,7 @@ if ($conn === null) {
     $loadError = true;
 } elseif ($userID !== false && $userID !== null && $userID > 0) {
     try {
+        // populate page
         $query = $conn->prepare(
             'SELECT UserName, UserEmail, UserStatus FROM Users WHERE UserID = ? LIMIT 1'
         );
@@ -30,15 +31,16 @@ if ($conn === null) {
 
         if ($user) {
             $bioQuery = $conn->prepare(
-                'SELECT Bio FROM Accounts WHERE UserID = ? LIMIT 1'
+                'SELECT Bio, ProfilePicture FROM Accounts WHERE UserID = ? LIMIT 1'
             );
             $bioQuery->bind_param('i', $userID);
             $bioQuery->execute();
             $bioResult = $bioQuery->get_result();
             $bio = $bioResult->fetch_assoc();
             $user['Bio'] = $bio['Bio'] ?? '';
+            $user['ProfilePicture'] = $bio['ProfilePicture'] ?? '';
             $bioQuery->close();
-
+            // save the changes to the database
             if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_changes'])) {
                 $newUsername = trim($_POST['username'] ?? '');
                 $newEmail = trim($_POST['email'] ?? '');
@@ -64,6 +66,7 @@ if ($conn === null) {
                     $updateAccountQuery->bind_param('si', $newBio, $userID);
                     $updateAccountQuery->execute();
                     $updateAccountQuery->close();
+
                     // Update the profile picture if a new one was uploaded
                     if (isset($newProfilePicture)) {
                         $updateprofilePictureQuery = $conn->prepare(
@@ -80,54 +83,52 @@ if ($conn === null) {
 
               
                 }
-                // Handle profile picture upload
-                if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['Upload_Image'])) {
-                    $targetDir = 'img/';
-                    $targetFile = $targetDir . basename($_FILES['fileToUpload']['name']);
-                    $uploadOk = 1;
-                    $imageFileType = strtolower(pathinfo($targetFile, PATHINFO_EXTENSION));
-
-                    // Check if image file is a actual image or fake image
-                    $check = getimagesize($_FILES['fileToUpload']['tmp_name']);
-                    if ($check !== false) {
-                        echo 'File is an image - ' . $check['mime'] . '.';
-                        $uploadOk = 1;
+                
+                // Handle profile picture uploads separately from the Save Changes form.
+                if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Upload_Image'], $_FILES['fileToUpload'])) {
+                    $image = $_FILES['fileToUpload'];
+                    // is the image valid
+                    if ($image['error'] !== UPLOAD_ERR_OK) {
+                        echo '<p>Sorry, the image could not be uploaded.</p>';
+                    } elseif ($image['size'] > 500000) {
+                        echo '<p>Sorry, your image is too large.</p>';
                     } else {
-                        echo 'File is not an image.';
-                        $uploadOk = 0;
-                    }
-
-                    // Check if file already exists, replaces the existing file
-                    if (file_exists($targetFile)) {
-                        // Optionally, you can delete the existing file or handle it as needed
-                        unlink($targetFile); // Deletes the existing file
-                    }
-
-                    // Check file size
-                    if ($_FILES['fileToUpload']['size'] > 500000) {
-                        echo 'Sorry, your file is too large.';
-                        $uploadOk = 0;
-                    }
-
-                    // Allow certain file formats
-                    if (!in_array($imageFileType, ['jpg', 'png', 'jpeg'])) {
-                        echo 'Sorry, only JPG, JPEG, PNG files are allowed.';
-                        $uploadOk = 0;
-                    }
-
-                    // Check if $uploadOk is set to 0 by an error
-                    if ($uploadOk === 0) {
-                        echo 'Sorry, your file was not uploaded.';
-                    } else {
-                        // changes the display photo, but doesnt update the actual image until the user clicks save changes
-                        if (move_uploaded_file($_FILES['fileToUpload']['tmp_name'], $targetFile)) {
-                            echo 'The file ' . htmlspecialchars(basename($_FILES['fileToUpload']['name'])) . ' has been uploaded.';
-                            $newProfilePicture = $targetFile;
+                        $imageInfo = @getimagesize($image['tmp_name']);
+                        $allowedTypes = [
+                            'image/jpeg' => 'jpg',
+                            'image/png' => 'png',
+                        ];
+                        
+                        if ($imageInfo === false || !isset($allowedTypes[$imageInfo['mime']])) {
+                            echo '<p>Please upload a JPG or PNG image.</p>';
                         } else {
-                            echo 'Sorry, there was an error uploading your file.';
+                            $targetDir = __DIR__ . '/temp/';
+                            $extension = $allowedTypes[$imageInfo['mime']];
+                            $filename = 'profile_' . $userID . '_' . bin2hex(random_bytes(8)) . '.' . $extension;
+                            $targetFile = $targetDir . $filename;
+
+                            if (move_uploaded_file($image['tmp_name'], $targetFile)) {
+                                $profilePicturePath = 'temp/' . $filename;
+                                $profilePictureQuery = $conn->prepare(
+                                    'UPDATE Accounts SET ProfilePicture = ? WHERE UserID = ?'
+                                );
+                                $profilePictureQuery->bind_param('si', $profilePicturePath, $userID);
+
+                                if ($profilePictureQuery->execute()) {
+                                    $newProfilePicture = $profilePicturePath;
+                                    $user['ProfilePicture'] = $profilePicturePath;
+                                    echo '<p>Profile picture uploaded and updated.</p>';
+                                } else {
+                                    unlink($targetFile);
+                                    echo '<p>Sorry, there was an error saving your image.</p>';
+                                }
+                                $profilePictureQuery->close();
+                            } else {
+                                echo '<p>Sorry, there was an error saving your image.</p>'; 
+                            }
                         }
                     }
-            }
+                }
         }
     } catch (Throwable $exception) {
         error_log('Account edit error: ' . $exception->getMessage());
@@ -142,6 +143,7 @@ if ($conn === null) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Account</title>
+    <link rel="stylesheet" href="Global.css">
 </head>
 <body>
     <div class="account-edit">
@@ -161,6 +163,7 @@ if ($conn === null) {
                 } else {
                     $profilePicture = $user['ProfilePicture'] ?? '';
                 }
+                //fallback to default
                 if ($profilePicture === '' || !is_file(__DIR__ . '/' . ltrim($profilePicture, '/\\'))) {
                     $profilePicture = 'img/account_default.png';
                 }
@@ -171,7 +174,7 @@ if ($conn === null) {
                 <div class="upload-form">
                     <form action="account_edit.php" method="post" enctype="multipart/form-data">
                         <label for="fileToUpload">Select image to upload:</label>
-                        <input type="file" name="fileToUpload" id="fileToUpload">
+                        <input type="file" name="fileToUpload" id="fileToUpload" accept="image/jpeg,image/png" required>
                         <input type="submit" value="Upload Image" name="Upload_Image">
                     </form>
                 </div>

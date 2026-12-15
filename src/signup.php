@@ -3,7 +3,7 @@ session_start();
 include("hash.php");
 include("connection.php");
 
-if(isset($_POST['button'])) {
+if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['button'])) {
     $username = $_POST['username'];
     $email = $_POST['email'];
     $password = $_POST['password'];
@@ -31,7 +31,7 @@ $conn->close();
 
         
         <title>Sign up | Unify</title>
-        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="Global.css">
 
     </head>
 
