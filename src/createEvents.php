@@ -10,27 +10,32 @@ if(isset($_POST['button'], $_SESSION['status']) && $_SESSION['status'] == 2) {
     $tags = $_POST['tags'];
 
     $sql = "INSERT INTO Events (Title, Description, Capacity, Time)
-    VALUES ('$title', '$description', '$capacity', '$time')";
+    VALUES (?, ?, ?, ?)";
 
-    if ($conn->query($sql) === TRUE) {
+    if($stmt = $conn->prepare($sql)) {
+        $stmt->bind_param("ssss", $title, $description, $capacity, $time);
+        $stmt->execute();
         echo "Event Added";
 
-         // https://www.w3schools.com/php/php_mysql_insert_lastid.asp
-         $event_id = $conn->insert_id;
+        $event_id = $conn->insert_id;
 
-         // https://www.sitepoint.com/community/t/php-explode-white-space-issue/2846
-         $sortedTags = array_map('trim', explode(',', $tags));
+        // Adapted from: https://www.sitepoint.com/community/t/php-explode-white-space-issue/2846/3
+        $sortedTags = array_map('trim', explode(',', $tags));
 
-         foreach ($sortedTags as $tag) {
+        foreach ($sortedTags as $tag) {
             $sql2 = "INSERT INTO EventTags (Tag, EventID)
-            VALUES ('$tag', '$event_id')";
-            $conn->query($sql2);
+            VALUES (?, ?)";
+            $stmt2 = $conn->prepare($sql2);
+            $stmt2->bind_param("ss", $tag, $event_id);
+            $stmt2->execute();
         }
-
 
     } else {
         echo "Error: " . $sql . "<br>" . $conn->error;
     }
+
+    $stmt->close();
+
 }
 
 $conn->close();
