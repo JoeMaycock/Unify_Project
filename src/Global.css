@@ -48,11 +48,41 @@ main {
     border: 1px solid var(--border-color);
 }
 
-.form-container {
+
+.hero h1 { 
+    color: var(--primary-color);
+    margin-top: 0;
+}
+
+.interactive-form {
     background: var(--card-bg);
-    padding: 20px;
-    border-radius: 5px;
-    margin-bottom: 20px;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    max-width: 500px;
+    margin: 0 auto;
+    border: 1px solid var(--border-color);
+    text-align: center;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+    background: #fff;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 5px rgba(114, 134, 113, 0.2);
+}
+
+input {
+    width: 100%;
 }
 
 
@@ -213,6 +243,17 @@ footer {
 .dark-mode .hero {
   background: var(--Darkcard-color);
   border: 1px solid var(--Darkborder-color);
+}
+
+.dark-mode .form-container {
+  background: var(--Darkcard-color);
+  border: 1px solid var(--Darkborder-color);
+}
+
+.dark-mode .interactive-form {
+  background: var(--Darkcard-color);
+  border: 1px solid var(--Darkborder-color);
+
 }
 
 .moon {

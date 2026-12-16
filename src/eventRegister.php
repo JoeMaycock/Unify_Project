@@ -27,10 +27,61 @@ $conn->close();
 
 <!DOCTYPE html>
 <html lang="en">
-    <body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Register</title>
+    <link rel="stylesheet" href="Global.css">
+    <link rel="stylesheet" href="eventRegister.css">
+    </head>
+   </head>
+<body>
+
+    	<div class = "topnav" id="myTopnav">
+            <div class = "UnifyLogo">
+                <img src="Logo.png">
+            </div>      
+			<a href="Account.html">Account</a>
+			<a href="Signin.html">Signin</a>
+            <a href="Signup.html">Signup</a>
+            <a href="UniSearch.html">Search</a>
+			<div class="dropdown">
+				<button class="dropbtn">Dropdown
+					<i class="fa fa-caret-down"></i>
+				</button>
+				<div class="dropdown-content">
+					<a href="Calender.html">Calender</a>
+					<a href="Budget.html">Budget</a>
+					<a href="ReviewPage.html">Reviews</a>
+				</div>
+			</div>
+			<a href="#about">About</a>
+            <button class="moon" onclick="LightDark()">&#9790;</button>
+			<a href="javascript:void(0);" style="font-size:15px;" class="icon" onclick="myFunction()">&#9776;</a>
+		</div>
+
+        <script>
+			function myFunction () {
+				var x = document.getElementById("myTopnav");
+				if (x.className === "topnav") {
+					x.className += " responsive";
+				} else {
+					x.className = "topnav";
+				}
+			}
+
+            function LightDark () {
+                var element = document.body;
+                element.classList.toggle("dark-mode");
+            }
+		</script>
+
+        <main>
+
+        <div class="form-container">
         <form action="" method="post">
             <!-- Adapted from: https://www.phptutorial.net/php-tutorial/php-select-option/ -->
-            <label for="events">Look for events:</label>
+            <label for="events"><b>Look for events:</b></label>
             <select name="events" id="events">
                 <option value="">--- Select an event ---</option>
 
@@ -46,7 +97,17 @@ $conn->close();
                 ?>
 
             </select>
-            <button type="submit" name="button">Submit</button>
+
+            <label for="name"><b>Enter your name:</b></label>
+            <input id="name" name="name" type="name" placeholder="name" required>
+
+            <button class="SubmitBtn" type="submit" name="button">Submit</button>
+        </div>
         </form>
+        </main>
+        <footer>
+             <p>&copy; 2026 Unify Project. All rights reserved.</p>
+        </footer>
+
     </body>
 </html>
