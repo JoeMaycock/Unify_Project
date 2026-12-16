@@ -61,30 +61,59 @@ $conn->close();
 
 			
 			<title>Sign in | Unify</title>
-			<link rel="stylesheet" href="Global.css">
+			<link rel="stylesheet" href="global.css">
+			<link rel="stylesheet" href="Signin.css">
 
 		</head>
 
-		<!--Top bar (navigation) -->
-		<div class="topnav">
-            <nav class="nav-navbar">
-                <a href="index.html" class="logo-link">
-                <img src="img/logo.png" alt="Unify Logo" style="width:80px; height:80px;">
-                </a>
-                <div class="logo">Unify</div>
-                
-                <ul class="nav-links">
-                    <li><a href="#">1</a></li>
-                    <li><a href="#">2</a></li>
-                    <li><a href="login.php">Login</a></li>
-                </ul>
-            </nav>
-        </div>
-
 		<!-- main form-->
-		<body>
+		
+<body>
+
+    	<div class = "topnav" id="myTopnav">
+            <div class = "UnifyLogo">
+                <img src="Logo.png">
+            </div>      
+			<a href="Account.html">Account</a>
+			<a href="Signin.html">Signin</a>
+            <a href="Signup.html">Signup</a>
+            <a href="UniSearch.html">Search</a>
+			<div class="dropdown">
+				<button class="dropbtn">Dropdown
+					<i class="fa fa-caret-down"></i>
+				</button>
+				<div class="dropdown-content">
+					<a href="Calender.html">Calender</a>
+					<a href="Budget.html">Budget</a>
+					<a href="ReviewPage.html">Reviews</a>
+				</div>
+			</div>
+			<a href="#about">About</a>
+            <button class="moon" onclick="LightDark()">&#9790;</button>
+			<a href="javascript:void(0);" style="font-size:15px;" class="icon" onclick="myFunction()">&#9776;</a>
+		</div>
+
+        <script>
+			function myFunction () {
+				var x = document.getElementById("myTopnav");
+				if (x.className === "topnav") {
+					x.className += " responsive";
+				} else {
+					x.className = "topnav";
+				}
+			}
+
+            function LightDark () {
+                var element = document.body;
+                element.classList.toggle("dark-mode");
+            }
+		</script>
+ 
 			<main>
-				<h1>Sign in to continue to Unify.</h1>
+				<section class="hero">
+			 	 <h1>Sign in to continue to Unify.</h1>
+				</section>
+				<section class="interactive-form">
 				<form action="" method="post">
 					<div class="field">
 						<label for="email">Email address</label>
@@ -97,11 +126,16 @@ $conn->close();
 					
 					<p><a href="#">Forgot password?</a></p>
 
-					<button type="submit">Sign in</button>
+					<button class="SigninBtn" type="submit">Sign in</button>
 				</form>
+				</section>
 				
-				<p class="signup">New to Unify? <a href="signup.php">Create an account</a></p>
+				<p class="signup">New to Unify? <a href="signup.html">Create an account</a></p>
 			</main>
+
+			<footer>
+             <p>&copy; 2026 Unify Project. All rights reserved.</p>
+            </footer>
 			
 		</body>
 	</html>
