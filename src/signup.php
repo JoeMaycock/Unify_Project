@@ -23,21 +23,21 @@ $conn->close();
 ?>
 
 <!DOCTYPE html>
-	<html lang="en">
-		<head>
-			
-			<meta charset="UTF-8">
-			<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en">
+    <head>
+        
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-			
-			<title>Sign in | Unify</title>
-			<link rel="stylesheet" href="global.css">
-			<link rel="stylesheet" href="Signin.css">
+        
+        <title>Sign up | Unify</title>
+        <link rel="stylesheet" href="Global.css">
+        <link rel="stylesheet" href="SignUp.css">
+    </head>
+          
+    	<!--Top bar (navigation) -->
 
-		</head>
 
-		<!-- main form-->
-		
 <body>
 
     	<div class = "topnav" id="myTopnav">
@@ -78,34 +78,37 @@ $conn->close();
                 element.classList.toggle("dark-mode");
             }
 		</script>
- 
-			<main>
-				<section class="hero">
-			 	 <h1>Sign in to continue to Unify.</h1>
-				</section>
-				<section class="interactive-form">
-				<form action="" method="post">
-					<div class="field">
-						<label for="email">Email address</label>
-						<input id="email" name="email" type="email" placeholder="email" required>
-					</div>
-					<div class="field">
-						<label for="password">Password</label>
-						<input id="password" name="password" type="password" placeholder="password" required>
-					</div>
-					
-					<p><a href="#">Forgot password?</a></p>
 
-					<button class="SigninBtn" type="submit">Sign in</button>
-				</form>
-				</section>
-				
-				<p class="signup">New to Unify? <a href="signup.html">Create an account</a></p>
-			</main>
+        <main>
+            <section class="hero">
+            <h1>Welcome to Unify</h1>
+            <p class="intro">Create an account to get started.</p>
+            </section>
+            <section class="interactive-form">
+            <form action="" method="post">
+                <div class="field">
+                    <label for="username">Name</label>
+                    <input id="username" name="username" type="text" placeholder="name" required>
+                </div>
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <input id="email" name="email" type="email" placeholder="email" required>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" placeholder="password" required>
+                </div>
+                
+                <button class="SignUpBtn" type="submit" name="button">Sign up</button>
+            </form> 
+            </section>
+            
+            <p class="signup">Already have an account? <a href="login.php">Log in</a></p>
+        </main>
 
-			<footer>
+        <footer>
              <p>&copy; 2026 Unify Project. All rights reserved.</p>
-            </footer>
-			
-		</body>
-	</html>
+        </footer>
+        
+    </body>
+</html>
