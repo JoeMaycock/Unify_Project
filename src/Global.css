@@ -48,11 +48,9 @@ main {
     border: 1px solid var(--border-color);
 }
 
-.form-container {
-    background: var(--card-bg);
-    padding: 20px;
-    border-radius: 5px;
-    margin-bottom: 20px;
+.hero h1 { 
+    color: var(--primary-color);
+    margin-top: 0;
 }
 
 
@@ -211,6 +209,11 @@ footer {
 }
 
 .dark-mode .hero {
+  background: var(--Darkcard-color);
+  border: 1px solid var(--Darkborder-color);
+}
+
+.dark-mode .form-container {
   background: var(--Darkcard-color);
   border: 1px solid var(--Darkborder-color);
 }
