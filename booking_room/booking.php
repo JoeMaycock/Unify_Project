@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-$conn = mysqli("localhost", "charlie.burton", "54H4PDBC", "charlieburton_Unify");
+$conn = new mysqli("localhost", "charlie.burton", "54H4PDBC", "charlieburton_Unify");
 if ($conn->connect_error) { die("Connection failed: " . $conn->connect_error); }
 
 $user_email = isset($_SESSION['email']) ? $_SESSION['email'] : 'sampada.pandey@yorksj.ac.uk';
