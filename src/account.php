@@ -61,6 +61,7 @@ function escapeHtml($value)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account</title>
     <link rel="stylesheet" href="Global.css">
+    <link rel="stylesheet" href="Account.css">
 </head>
 
 <body>
@@ -107,16 +108,21 @@ function escapeHtml($value)
             }
 		</script>
 
+        <main>
+
 
 
     <!--Top bar -->
     <header>
+        <div class="hero">
         <h1>My Account</h1>
+        </div>
         <nav class="nav">
             <ul>
                 <li><a href="index.php">Home</a></li>
                 <li><a href="account.php">Account</a></li>
                 <li><a href="login.php?signout=1"> Sign out </a></li>
+
 
             </ul>
         </nav>
@@ -125,37 +131,9 @@ function escapeHtml($value)
 
 
     <?php if ($loadError): ?>
-        <p>Unable to load account information.</p>
-    <?php elseif (!$user): ?>
-        <p><?= empty($userID) ? '<a href="login.php">Log in</a> to view your account.' : 'Account not found.' ?></p> 
-    <?php else: ?>
-        <!-- Account details are loaded using the userID cookie set at login. -->
-        <div class="details">
-        <A href="account_edit.php">Edit Account</A>
-            <div class="pfp">
-                <?php
-                // adds a fallback image if the profile picture is not set or the file does not exist
-                $profilePicture = $user['ProfilePicture'] ?? '';
-                if ($profilePicture === '' || !is_file(__DIR__ . '/' . ltrim($profilePicture, '/\\'))) {
-                    $profilePicture = 'img/account_default.png';
-                }
-                ?>
-                <img src="<?= escapeHtml($profilePicture) ?>" alt="Profile Picture" width="526" height="526" style="width:526px; height:526px; object-fit:cover;">
-            </div>
-            <div class="info">
-                <h2><?= escapeHtml($user['name']) ?></h2>
-                <p>Email: <?= escapeHtml($user['email']) ?></p>
-                <p>Account Type: <?= escapeHtml($user['account_type']) ?></p>
-            </div>
+    <div class="header">
+        <h1>Unable to load account information.</h1>
         </div>
-
-        <div class="bio">
-            <h3>Bio</h3>
-            <p><?= nl2br(escapeHtml($user['Bio'] ?? '')) ?></p>
-        </div>
-
-    <?php if ($loadError): ?>
-        <p>Unable to load account information.</p>
     <?php elseif (!$user): ?>
         <p><?= empty($userID) ? '<a href="login.php">Log in</a> to view your account.' : 'Account not found.' ?></p> 
     <?php else: ?>
@@ -184,40 +162,6 @@ function escapeHtml($value)
             <p><?= nl2br(escapeHtml($user['Bio'] ?? '')) ?></p>
         </div>
     <?php endif; ?>
-</body>
-</html>
-
-
-
-    <?php if ($loadError): ?>
-        <p>Unable to load account information.</p>
-    <?php elseif (!$user): ?>
-        <p><?= empty($userID) ? '<a href="login.php">Log in</a> to view your account.' : 'Account not found.' ?></p> 
-    <?php else: ?>
-        <!-- Account details are loaded using the userID cookie set at login. -->
-        <div class="details">
-        <A href="account_edit.php">Edit Account</A>
-            <div class="pfp">
-                <?php
-                // adds a fallback image if the profile picture is not set or the file does not exist
-                $profilePicture = $user['ProfilePicture'] ?? '';
-                if ($profilePicture === '' || !is_file(__DIR__ . '/' . ltrim($profilePicture, '/\\'))) {
-                    $profilePicture = 'img/account_default.png';
-                }
-                ?>
-                <img src="<?= escapeHtml($profilePicture) ?>" alt="Profile Picture" width="526" height="526" style="width:526px; height:526px; object-fit:cover;">
-            </div>
-            <div class="info">
-                <h2><?= escapeHtml($user['name']) ?></h2>
-                <p>Email: <?= escapeHtml($user['email']) ?></p>
-                <p>Account Type: <?= escapeHtml($user['account_type']) ?></p>
-            </div>
-        </div>
-
-        <div class="bio">
-            <h3>Bio</h3>
-            <p><?= nl2br(escapeHtml($user['Bio'] ?? '')) ?></p>
-        </div>
-    <?php endif; ?>
+    </main>
 </body>
 </html>
